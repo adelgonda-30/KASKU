@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasKita - Manajemen Kas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #receiptModal,
+            #receiptModal * {
+                visibility: visible;
+            }
+
+            #receiptModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                box-shadow: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg transition-all">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-600">KASKITA</h1>
+            <p class="text-gray-500 mt-2">Aplikasi Manajemen Kas Organisasi</p>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Login Type Tabs -->
+            <div class="flex border-b mb-6">
+                <button id="tabAdmin" onclick="switchTab('ADMIN')"
+                    class="w-1/2 py-2 text-center text-blue-600 border-b-2 border-blue-600 font-semibold focus:outline-none">
+                    Admin
+                </button>
+                <button id="tabMember" onclick="switchTab('MEMBER')"
+                    class="w-1/2 py-2 text-center text-gray-500 font-medium focus:outline-none">
+                    Anggota
+                </button>
+            </div>
+
+            <!-- Labels will be updated by script, initially empty or default -->
+            <label id="labelUsername" class="block text-gray-700 text-sm font-bold mb-2" for="username">Username</label>
+            <input
+                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                id="username" type="text" placeholder="Masukkan username">
+
+            <div class="mt-4">
+                <label id="labelPassword" class="block text-gray-700 text-sm font-bold mb-2"
+                    for="password">Password</label>
+                <input
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
+                    id="password" type="password" placeholder="Masukkan password">
+            </div>
+
+            <button onclick="login()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full transition duration-300">
+                Masuk Dashboard
+            </button>
+
+            <div class="text-center mt-4">
+                <p class="text-sm text-gray-600">
+                    Belum punya akun?
+                    <a href="#" onclick="showRegister()" class="text-blue-600 font-bold hover:underline">Daftar Akun
+                        Baru</a>
+                </p>
+            </div>
+        </div>
+        <p class="mt-4 text-center text-xs text-gray-400">© 2026 KasKita System</p>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="registerView" class="hidden w-full max-w-md bg-white p-8 rounded-xl shadow-lg transition-all">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-600">KASKU</h1>
+            <p class="text-gray-500 mt-2">Pendaftaran Akun Baru</p>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                <input
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                    id="reg_username" type="text" placeholder="Pilih username">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Nama Lengkap</label>
+                <input
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                    id="reg_full_name" type="text" placeholder="Masukkan nama lengkap">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                <input
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                    id="reg_password" type="password" placeholder="Buat password">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Daftar Sebagai</label>
+                <select id="reg_role"
+                    class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    <option value="MEMBER">Anggota (Member)</option>
+                    <option value="ADMIN">Administrator</option>
+                </select>
+            </div>
+
+            <button onclick="register()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full transition duration-300">
+                Daftar Sekarang
+            </button>
+
+            <div class="text-center mt-4">
+                <p class="text-sm text-gray-600">
+                    Sudah punya akun?
+                    <a href="#" onclick="showLogin()" class="text-blue-600 font-bold hover:underline">Masuk di sini</a>
+                </p>
+            </div>
+        </div>
+        <p class="mt-4 text-center text-xs text-gray-400">© 2026 KASKU System</p>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView"
+        class="hidden w-full max-w-4xl bg-white min-h-[500px] rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <div class="w-full md:w-64 bg-blue-800 text-white p-6 flex flex-col justify-between">
+            <div>
+                <h2 class="text-2xl font-bold mb-8 italic tracking-tighter">KASKITA</h2>
+                <nav class="space-y-4">
+                    <button onclick="switchView('dashboard')" id="menu-dashboard"
+                        class="w-full text-left px-4 py-2 bg-blue-700 rounded-lg flex items-center transition">
+                        <span class="mr-3">📊</span> Dashboard
+                    </button>
+                    <button onclick="switchView('transactions')" id="menu-transactions"
+                        class="w-full text-left px-4 py-2 hover:bg-blue-700 rounded-lg flex items-center transition">
+                        <span class="mr-3">💸</span> Transaksi
+                    </button>
+                    <button onclick="switchView('expenses')" id="menu-expenses"
+                        class="w-full text-left px-4 py-2 hover:bg-blue-700 rounded-lg flex items-center transition">
+                        <span class="mr-3">📤</span> Kas Keluar
+                    </button>
+                    <button onclick="switchView('reports')" id="menu-reports"
+                        class="w-full text-left px-4 py-2 hover:bg-blue-700 rounded-lg flex items-center transition">
+                        <span class="mr-3">📄</span> Laporan
+                    </button>
+                    <button onclick="switchView('members')" id="menu-members"
+                        class="w-full text-left px-4 py-2 hover:bg-blue-700 rounded-lg flex items-center transition">
+                        <span class="mr-3">👥</span> Anggota
+                    </button>
+                    <button onclick="switchView('settings')" id="menu-settings"
+                        class="w-full text-left px-4 py-2 hover:bg-blue-700 rounded-lg flex items-center transition">
+                        <span class="mr-3">⚙️</span> Pengaturan
+                    </button>
+                </nav>
+            </div>
+            <button onclick="logout()"
+                class="flex items-center text-red-100 hover:text-white mt-8 px-4 py-2 rounded-lg hover:bg-blue-900 transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                    </path>
+                </svg>
+                Keluar
+            </button>
+        </div>
+
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8 bg-gray-50 overflow-y-auto">
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800" id="viewTitle">Ringkasan Keuangan</h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Login sebagai: <span id="userRoleBadge"
+                            class="font-bold px-2 py-1 rounded bg-gray-200 text-gray-700 text-xs">LOADING...</span>
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-sm text-right">
+                        <div class="font-semibold text-gray-700" id="userNameDisplay">User</div>
+                        <div class="text-xs text-gray-400" id="currentDate">Date</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SECTION: DASHBOARD (SUMMARY) -->
+            <div id="section-dashboard" class="dashboard-section">
+                <!-- Actions Bar -->
+                <div class="flex justify-between items-center mb-6">
+                    <button id="btnInputTrx" onclick="openTransactionModal()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-sm transition">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                        Input Transaksi
+                    </button>
+                </div>
+
+                <!-- Cards Statistik Utama -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <!-- Saldo -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-600">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Saldo</p>
+                                <p class="text-xl font-bold text-gray-800 mt-2" id="balanceDisplay">Rp 0</p>
+                            </div>
+                            <div class="p-2 bg-blue-50 rounded-lg text-blue-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pemasukan -->
+                    <div id="card-income" class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-green-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Pemasukan
+                                </p>
+                                <p class="text-xl font-bold text-green-600 mt-2" id="incomeDisplay">Rp 0</p>
+                            </div>
+                            <div class="p-2 bg-green-50 rounded-lg text-green-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 11l5-5m0 0l5 5m-5-5v12"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pengeluaran -->
+                    <div id="card-expense" class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-red-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Pengeluaran
+                                </p>
+                                <p class="text-xl font-bold text-red-600 mt-2" id="expenseDisplay">Rp 0</p>
+                            </div>
+                            <div class="p-2 bg-red-50 rounded-lg text-red-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 13l-5 5m0 0l-5-5m5 5V6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transaksi Hari Ini -->
+                    <div id="card-today" class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-purple-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Transaksi Hari
+                                    Ini</p>
+                                <div class="mt-2">
+                                    <span class="text-lg font-bold text-gray-800" id="todayCount">0</span>
+                                    <span class="text-xs text-gray-400">Trx</span>
+                                </div>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <span class="text-green-600">In: <span id="todayIncome">0</span></span> |
+                                    <span class="text-red-600">Out: <span id="todayExpense">0</span></span>
+                                </div>
+                            </div>
+                            <div class="p-2 bg-purple-50 rounded-lg text-purple-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Recent Transactions Placeholder -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-700">Transaksi Terbaru</h3>
+                        <button onclick="switchView('transactions')"
+                            class="text-blue-500 hover:text-blue-700 text-sm font-semibold italic">Lihat Semua
+                            →</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <tbody id="recentTransactionList" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                <tr>
+                                    <td class="px-6 py-4 text-center text-gray-400">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: TRANSACTIONS -->
+            <div id="section-transactions" class="dashboard-section hidden">
+                <!-- Actions Bar -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <h3 class="text-lg font-bold text-gray-700">Manajemen Transaksi</h3>
+                    <div class="flex gap-2 items-center">
+                        <input type="month" id="filterMonthTrx" onchange="fetchTransactions()"
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="openTransactionModal()"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-sm transition">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Input Baru
+                        </button>
+                        <button onclick="fetchTransactions()"
+                            class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg flex items-center shadow-sm transition">
+                            Refresh 🔄
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-3">Tanggal</th>
+                                    <th class="px-6 py-3">User</th>
+                                    <th class="px-6 py-3">Keterangan</th>
+                                    <th class="px-6 py-3">Tipe</th>
+                                    <th class="px-6 py-3">Jumlah</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fullTransactionList" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: EXPENSES (KAS KELUAR) -->
+            <div id="section-expenses" class="dashboard-section hidden">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <h3 class="text-lg font-bold text-gray-700">Daftar Pengeluaran Dana Kas</h3>
+                    <div class="flex gap-2 items-center">
+                        <input type="month" id="filterMonthExpense" onchange="fetchOrgExpenses()"
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="fetchOrgExpenses()"
+                            class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg flex items-center shadow-sm transition">
+                            Refresh 🔄
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-red-100">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-red-50 text-red-700 text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-3">Tanggal</th>
+                                    <th class="px-6 py-3">Keterangan</th>
+                                    <th class="px-6 py-3">Kategori</th>
+                                    <th class="px-6 py-3">Jumlah</th>
+                                    <th class="px-6 py-3 text-center">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orgExpensesList" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: REPORTS -->
+            <div id="section-reports" class="dashboard-section hidden">
+                <div class="grid grid-cols-1 gap-8">
+                    <!-- Monthly Summary Table -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-gray-700">📅 Laporan Rekapitulasi Bulanan</h3>
+                            <input type="month" id="filterMonthReport" onchange="fetchStats()"
+                                class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-6 py-3">Bulan</th>
+                                        <th class="px-6 py-3 text-right">Pemasukan</th>
+                                        <th class="px-6 py-3 text-right">Pengeluaran</th>
+                                        <th class="px-6 py-3 text-right">Selisih</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportMonthlyTable" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Category Summary Table -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-gray-700 mb-6">📂 Rekapitulasi per Kategori (Pengeluaran)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-6 py-3">Kategori</th>
+                                        <th class="px-6 py-3 text-right">Total Transaksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportCategoryTable" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: MEMBERS -->
+            <div id="section-members" class="dashboard-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold text-gray-700">Daftar Anggota Organisasi</h3>
+                    <button id="addMemberBtnInline" onclick="openAddMemberModal()"
+                        class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg flex items-center shadow-sm transition">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
+                            </path>
+                        </svg>
+                        Tambah Anggota
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-3">Username</th>
+                                    <th class="px-6 py-3">Nama Lengkap</th>
+                                    <th class="px-6 py-3">Role</th>
+                                    <th class="px-6 py-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="memberListTable" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: SETTINGS -->
+            <div id="section-settings" class="dashboard-section hidden">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden p-8 border border-gray-100">
+                    <h3 class="text-xl font-bold mb-6 text-gray-800 flex items-center">
+                        <span class="mr-2">⚙️</span> <span id="settingsTitle">Pengaturan Organisasi</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="md:col-span-2">
+                            <label id="labelSetOrgName" class="block text-sm font-medium text-gray-700 mb-2">Nama
+                                Organisasi / Grup</label>
+                            <input type="text" id="setOrgName"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition outline-none"
+                                placeholder="Contoh: Kasku Community">
+                        </div>
+                        <div class="admin-only">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Rekening BRI</label>
+                            <input type="text" id="setBriAccount"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition outline-none"
+                                placeholder="Contoh: 1234-5678-x">
+                        </div>
+                        <div class="admin-only">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nomor HP DANA</label>
+                            <input type="text" id="setDanaNumber"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition outline-none"
+                                placeholder="Contoh: 0812-xxxx-x">
+                        </div>
+                        <div class="admin-only">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Iuran Per Bulan (Rp)</label>
+                            <input type="number" id="setMonthlyFee"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition outline-none"
+                                placeholder="10000">
+                        </div>
+                        <div class="admin-only">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Denda Per Hari (Rp)</label>
+                            <input type="number" id="setLateFee"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition outline-none"
+                                placeholder="1000">
+                        </div>
+                        <div class="admin-only">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Jatuh Tempo
+                                (1-28)</label>
+                            <input type="number" id="setDueDay"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition outline-none"
+                                placeholder="1" min="1" max="28">
+                        </div>
+                    </div>
+                    <button onclick="saveSettings()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        Simpan Perubahan
+                    </button>
+                    <p class="mt-4 text-xs text-gray-400 italic">* Perubahan akan langsung update ke instruksi bayar
+                        anggota.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRANSACTION MODAL -->
+    <div id="transactionModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Input Transaksi Baru</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe Transaksi</label>
+                    <select id="trxType" class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2">
+                        <option value="INCOME">Pemasukan (Uang Masuk)</option>
+                        <option value="EXPENSE">Pengeluaran (Uang Keluar)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Jumlah (Rp)</label>
+                        <input type="number" id="trxAmount"
+                            class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Tanggal Transaksi</label>
+                        <input type="date" id="trxCreatedAt"
+                            class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Metode Pembayaran</label>
+                    <select id="trxMethod" onchange="updatePaymentInstructions()"
+                        class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 transition">
+                        <option value="CASH">Tunai (Cash)</option>
+                        <option value="BRI">Transfer BRI (Simulasi)</option>
+                        <option value="DANA">Top-up DANA (Simulasi)</option>
+                    </select>
+                </div>
+                <!-- PAYMENT INSTRUCTIONS AREA -->
+                <div id="paymentInstructions"
+                    class="hidden bg-blue-50 border border-blue-100 p-3 rounded-lg animate-pulse">
+                    <p class="text-xs font-bold text-blue-800 uppercase mb-1">Instruksi Pembayaran:</p>
+                    <p class="text-sm text-blue-700" id="instructionText"></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Kategori</label>
+                    <select id="trxCategory" onchange="checkCategory()"
+                        class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50">
+                        <option value="Iuran Wajib">Iuran Wajib</option>
+                        <option value="Sumbangan">Sumbangan</option>
+                        <option value="Operasional">Operasional</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <!-- FEE PERIOD SELECTOR -->
+                <div id="feePeriodArea" class="hidden animate-fade-in">
+                    <label class="block text-sm font-medium text-blue-700">Iuran untuk Bulan</label>
+                    <input type="month" id="trxFeePeriod"
+                        class="mt-1 block w-full border-2 border-blue-200 rounded-lg px-3 py-2 bg-blue-50 focus:ring-2 focus:ring-blue-500">
+                    <p class="text-[10px] text-blue-500 mt-1">* Pilih bulan penagihan iuran ini.</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Keterangan</label>
+                    <textarea id="trxDesc" class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2"
+                        rows="2" placeholder="Contoh: Iuran Bulan Januari"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button onclick="closeModal('transactionModal')"
+                        class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                    <button onclick="submitTransaction()"
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD MEMBER MODAL -->
+    <div id="addMemberModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Tambah Anggota Baru</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="newUsername"
+                        class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="newFullName"
+                        class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="newPassword"
+                        class="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button onclick="closeModal('addMemberModal')"
+                        class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                    <button onclick="saveNewMember()"
+                        class="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900">Tambah User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE MEMBER MODAL -->
+    <div id="deleteMemberModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
+            <h3 class="text-xl font-bold mb-4 text-red-600">Hapus Anggota</h3>
+            <p class="text-gray-600 text-sm mb-4">
+                Apakah Anda yakin ingin menghapus anggota <span id="delMemberName" class="font-bold"></span>?
+                <br>Tindakan ini akan menonaktifkan akun member.
+            </p>
+            <div class="space-y-4">
+                <input type="hidden" id="delMemberId">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Alasan Penghapusan <span
+                            class="text-red-500">*</span></label>
+                    <textarea id="delReason"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 outline-none"
+                        rows="3" placeholder="Contoh: Mengundurkan diri, Pindah tugas, dll..."></textarea>
+                </div>
+
+                <div class="flex items-start gap-2 bg-red-50 p-3 rounded-lg border border-red-100">
+                    <input type="checkbox" id="delPermanent"
+                        class="mt-1 w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500">
+                    <label for="delPermanent" class="text-xs text-red-700">
+                        <span class="font-bold">Hapus Permanen (Termasuk riwayat transaksi)</span>
+                        <br>Data transaksi & logs user ini akan dihapus total dari database. Tidak bisa dibatalkan!
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-6">
+                    <button onclick="closeModal('deleteMemberModal')"
+                        class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                    <button onclick="confirmDeleteMember()"
+                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-bold">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECEIPT MODAL -->
+    <div id="receiptModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-sm p-0 overflow-hidden">
+            <div class="p-8 bg-white" id="receiptContent">
+                <div class="text-center border-b-2 border-dashed border-gray-200 pb-4 mb-4">
+                    <h2 class="text-2xl font-bold text-blue-600 italic tracking-tighter">KASKU</h2>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest mt-1">Bukti Pembayaran Kas</p>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400 uppercase text-[10px] font-bold">No. Transaksi</span>
+                        <span class="font-mono text-gray-800" id="rec-id">#0000</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-400 uppercase text-[10px] font-bold">Tanggal</span>
+                        <span class="text-gray-800" id="rec-date">01/01/2026</span>
+                    </div>
+
+                    <div class="py-2">
+                        <div class="text-gray-400 uppercase text-[10px] font-bold mb-1">Diterima Dari</div>
+                        <div class="text-base font-bold text-gray-800" id="rec-user">Nama Anggota</div>
+                    </div>
+
+                    <div class="py-2 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                        <div class="text-gray-400 uppercase text-[10px] font-bold mb-1">Jumlah Pembayaran</div>
+                        <div class="text-2xl font-black text-blue-600" id="rec-amount">Rp 0</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-gray-400 uppercase text-[10px] font-bold block">Kategori</span>
+                            <span class="text-gray-800 font-medium" id="rec-cat">Iuran</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 uppercase text-[10px] font-bold block">Status</span>
+                            <span class="text-green-600 font-bold uppercase text-xs" id="rec-status">Berhasil</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <span class="text-gray-400 uppercase text-[10px] font-bold block">Keterangan</span>
+                        <span class="text-gray-700 italic" id="rec-desc">Iuran Bulanan</span>
+                    </div>
+
+                    <!-- SIMULATION GATEWAY AREA -->
+                    <div id="simulationGatewayArea"
+                        class="hidden mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg no-print">
+                        <p class="text-[10px] font-black text-yellow-700 uppercase mb-1 flex items-center">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z">
+                                </path>
+                            </svg>
+                            Simulation Payment Gateway
+                        </p>
+                        <p class="text-[11px] text-yellow-600 mb-2">Gunakan tombol di bawah untuk menyimulasikan respon
+                            otomatis dari sistem/bank (Callback).</p>
+                        <button id="simPayBtn"
+                            class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 rounded-md text-xs transition shadow-sm">
+                            Bayar Sekarang (Auto-Confirm)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-4 border-t-2 border-dashed border-gray-200 text-center">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1">Terima Kasih</p>
+                    <p class="text-[9px] text-gray-300 italic">Simpan bukti ini sebagai tanda pembayaran yang sah.</p>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-4 border-t flex justify-between no-print">
+                <button onclick="closeModal('receiptModal')"
+                    class="px-4 py-2 text-gray-600 hover:text-gray-800 font-medium">Tutup</button>
+                <button onclick="window.print()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold shadow-md transition flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                        </path>
+                    </svg>
+                    Cetak
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
